@@ -37,8 +37,8 @@ productsController.getProductById = async (req, res) => {
 // Controlador para manejar la ruta POST /api/products
 productsController.postProduct = async (req, res) => {
   try {
-    const { name, category, stock, price, status, sku, supplier } = req.validatedBody; // obtenemos los datos
-    const newProduct = new Product({ name, category, stock, price: price.toString(), status, sku, supplier }); // creamos una nueva instancia del producto con los datos recibidos
+    const { name, category, stock, price, status, sku } = req.body; // obtenemos los datos
+    const newProduct = new Product({ name, category, stock, price, status, sku }); // creamos una nueva instancia del producto con los datos recibidos
     const savedProduct = await newProduct.save(); // guardamos el producto
 
     if (savedProduct) { // si se guardó correctamente, respondemos con un 201
@@ -62,7 +62,7 @@ productsController.putProduct = async (req, res) => {
   try {
     const updatedProduct = await Product.findByIdAndUpdate( // actualizamos el producto por ID con los datos validados
       req.params.id, // ID del producto a actualizar
-      req.validatedBody, // datos validados para actualizar el producto
+      req.body, // datos validados para actualizar el producto
       { new: true }, // opción para devolver el documento actualizado en lugar del original
     );
     if (!updatedProduct) { // si no existe el producto, respondemos con un 404

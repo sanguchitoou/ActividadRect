@@ -11,11 +11,11 @@ const productsSchema = new Schema({
         required: true
     },
     stock: { // el stock del producto es un número requerido
-        type: Number,
+        type: String,
         required: true
     },
     price: { // el precio del producto es un Decimal128 requerido
-        type: Number,
+        type: String,
         required: true
     }, 
     status: { // el stock del producto es un número requerido
@@ -23,10 +23,6 @@ const productsSchema = new Schema({
         required: true
     }, 
     sku: { // el stock del producto es un número requerido
-        type: String,
-        required: true
-    }, 
-    supplier: { // el stock del producto es un número requerido
         type: String,
         required: true
     }

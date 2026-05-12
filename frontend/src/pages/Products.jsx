@@ -18,12 +18,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 const emptyProductForm = {
   name: "",
-  category: "Accesorios",
+  category: "",
   stock: "0",
   price: "",
-  status: "stable",
-  sku: "",
-  supplier: "",
+  status: "Estado",
+  sku: ""
 };
 
 const statusFilterOptions = [
@@ -63,28 +62,21 @@ const statusLabelMap = {
 
 const badgeCellClassName = "inline-flex h-7 min-w-24 justify-center rounded-full px-3 text-center text-xs font-semibold";
 
-const formatPrice = (value) =>
-  new Intl.NumberFormat("es-SV", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
-
 const validateProductForm = (form) => {
   const errors = {};
   
   if (!form.name.trim()) {
     errors.name = "El nombre es requerido";
   }
-  if (!form.price) {
-    errors.price = "El precio es requerido";
-  } else if (Number(form.price) <= 0) {
-    errors.price = "El precio debe ser mayor a 0";
+
+    if (form.name.length <= 5 || form.name.length > 30) {
+    errors.name = "ES MUY PEQUEÑO";
   }
+
   if (!form.status) {
     errors.status = "El estado es requerido";
   }
-  
+
   return errors;
 };
 
@@ -98,7 +90,6 @@ function Products() {
   const [price, setPrice] = useState();
   const [status, setStatus] = useState("");
   const [sku, setSku] = useState("");
-  const [supplier, setSupplier] = useState("");
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,14 +116,16 @@ function Products() {
     const matches = products.filter((item) => {
       const bySearch =
         !term ||
-        item.name.toLowerCase().includes(term) ||
-        item.category.toLowerCase().includes(term) ||
-        item._id.toLowerCase().includes(term) ||
-        item.supplier.toLowerCase().includes(term) ||
-        item.sku.toLowerCase().includes(term);
+        (item.name || "").toLowerCase().includes(term) ||
+        (item.category || "").toLowerCase().includes(term) ||
+        (item._id || "").toLowerCase().includes(term);
 
-      const byStatus = statusFilter === "all" || item.status === statusFilter;
-      const byCategory = categoryFilter === "all" || item.category.toLowerCase() === categoryFilter;
+      const byStatus =
+        statusFilter === "all" || item.status === statusFilter;
+
+      const byCategory =
+        categoryFilter === "all" ||
+        (item.category || "").toLowerCase() === categoryFilter;
 
       return bySearch && byStatus && byCategory;
     });
@@ -240,13 +233,12 @@ function Products() {
     }
 
     const payload = {
-      name: createForm.name.trim(),
-      category: createForm.category.trim() || "General",
-      stock: Number(createForm.stock) || 0,
-      price: Number(createForm.price) || 0,
+      name: createForm.name,
+      category: createForm.category,
+      stock: createForm.stock,
+      price: createForm.price,
       status: createForm.status,
-      sku: createForm.sku.trim() || "N/A",
-      supplier: createForm.supplier.trim() || "N/A",
+      sku: createForm.sku
     };
 
     try {
@@ -285,13 +277,12 @@ function Products() {
     }
 
     const payload = {
-      name: editForm.name.trim(),
-      category: editForm.category.trim() || "General",
-      stock: Number(editForm.stock) || 0,
-      price: Number(editForm.price) || 0,
+      name: editForm.name,
+      category: editForm.category,
+      stock: editForm.stock,
+      price: editForm.price,
       status: editForm.status,
-      sku: editForm.sku.trim() || "N/A",
-      supplier: editForm.supplier.trim() || "N/A",
+      sku: editForm.sku
     };
 
     try {
@@ -353,85 +344,17 @@ function Products() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 pb-3">
       <div className="space-y-3 rounded-[28px] border border-white/8 bg-black/20 px-4 py-4 shadow-[0_16px_45px_rgba(0,0,0,0.18)] backdrop-blur-sm">
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_220px_220px_230px_auto]">
-          <InputGroup className="h-10 rounded-full border-white/15 bg-black/25 text-white shadow-none">
-            <InputGroupAddon className="pl-4 text-white/35">
-              <Search className="h-4 w-4" />
-            </InputGroupAddon>
-            <InputGroupInput
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder="Buscar por nombre, categoria, proveedor, SKU o ID..."
-              className="h-10 rounded-full border-0 bg-transparent text-white placeholder:text-white/35"
-              aria-label="Buscar productos"
-            />
-          </InputGroup>
-
-          <Combobox
-            value={categoryFilter}
-            onValueChange={setCategoryFilter}
-            options={categoryFilterOptions}
-            placeholder="Filtrar por categoria"
-            searchPlaceholder="Buscar categoria..."
-            icon={<Box className="h-4 w-4" />}
-          />
-
-          <Combobox
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            options={statusFilterOptions}
-            placeholder="Filtrar por estado"
-            searchPlaceholder="Buscar estado..."
-            icon={<ChevronDown className="h-4 w-4" />}
-          />
-
-          <Combobox
-            value={sortBy}
-            onValueChange={setSortBy}
-            options={sortOptions}
-            placeholder="Ordenar por"
-            searchPlaceholder="Buscar orden..."
-            icon={<ArrowUpDown className="h-4 w-4" />}
-          />
-
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_220px_220px_230px_auto] ">
           <Button
             variant="outline"
-            className="h-10 rounded-full border-[#822727]/70 bg-transparent px-4 text-sm font-semibold text-white hover:bg-[#822727]/15 hover:text-white"
+            className="h-10 rounded-full bg-transparent px-4 text-sm font-semibold text-white hover:bg-[#000]/15 hover:text-white"
             onClick={() => setIsCreateOpen(true)}
           >
-            <Plus className="h-4 w-4" />
-            Nuevo producto
+            Nueva materia
           </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 border-b border-white/10 pb-2">
-          {[
-            { key: "all", label: "Todos", count: products.length },
-            { key: "top", label: "Top", count: topCount },
-            { key: "stable", label: "Estables", count: stableCount },
-            { key: "low", label: "Stock bajo", count: lowCount },
-          ].map((item) => {
-            const isActive = statusFilter === item.key;
-
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className={`inline-flex items-center gap-2 border-b-2 px-1 py-1 text-sm font-semibold transition-colors ${
-                  isActive ? "border-[#822727] text-white" : "border-transparent text-white/55 hover:text-white"
-                }`}
-                onClick={() => setStatusFilter(item.key)}
-              >
-                {item.label}
-                <span className={`rounded-full px-2 py-0.5 text-[11px] ${isActive ? "bg-[#822727] text-white" : "bg-white/10 text-white/75"}`}>
-                  {item.count}
-                </span>
-              </button>
-            );
-          })}
-
-          <div className="ml-auto text-xs text-white/45">{filteredProducts.length} resultados</div>
-
           {hasActiveFilters ? (
             <Button
               type="button"
@@ -456,15 +379,11 @@ function Products() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-[#151515]">
                 <TableRow className="border-white/10 bg-[#151515] hover:bg-[#151515]">
-                  <TableHead className="w-12 text-white/45">
-                    <Checkbox aria-label="Seleccionar todos" />
-                  </TableHead>
-                  <TableHead className="text-white/45">ID No.</TableHead>
-                  <TableHead className="text-white/45">Producto</TableHead>
-                  <TableHead className="text-white/45">Categoria</TableHead>
-                  <TableHead className="text-white/45">Proveedor</TableHead>
-                  <TableHead className="text-white/45">Precio</TableHead>
-                  <TableHead className="text-white/45">Estado</TableHead>
+                  <TableHead className="text-white/45">Titulo</TableHead>
+                  <TableHead className="text-white/45">Materia</TableHead>
+                  <TableHead className="text-white/45">Fecha de entrega</TableHead>
+                  <TableHead className="text-white/45">Prioridad</TableHead>
+                  <TableHead className="text-white/45">Estados</TableHead>
                   <TableHead className="w-32 text-right text-white/45">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
@@ -490,52 +409,26 @@ function Products() {
                     ))
                   : null}
 
-                {!loading && paginatedProducts.length === 0 ? (
-                  <TableRow className="border-white/10">
-                    <TableCell colSpan={8} className="py-8 text-center text-white/55">
-                      No hay productos para mostrar.
-                    </TableCell>
-                  </TableRow>
-                ) : null}
-
                 {paginatedProducts.map((item, index) => {
                   const cardinalId = (currentPage - 1) * rowsPerPage + index + 1;
 
                   return (
                     <Fragment key={`${item._id}-group`}>
                       <TableRow className={`border-white/10 hover:bg-white/4 ${expandedRowId === item._id ? "bg-white/4" : ""}`}>
-                        <TableCell>
-                          <Checkbox aria-label={`Seleccionar ${item.name}`} />
-                        </TableCell>
-                        <TableCell className="text-white/65">{cardinalId}</TableCell>
+                        <TableCell className="text-white/65">{item.name}</TableCell>
                         <TableCell className="font-medium text-white">
                           <span className="inline-flex items-center gap-2">
                             <Box className="h-4 w-4 text-[#822727]" />
-                            {item.name}
+                            {item.category}
                           </span>
                         </TableCell>
-                        <TableCell className="text-white/65">{item.category}</TableCell>
-                        <TableCell className="text-white/65">{item.supplier}</TableCell>
-                        <TableCell className="text-white/65">{formatPrice(item.price)}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={`${badgeCellClassName} ${item.status === "top" ? "border-white/30 bg-white text-black" : "border-white/15 bg-transparent text-white/75"}`}
-                          >
-                            {statusLabelMap[item.status]}
-                          </Badge>
+                        <TableCell className="text-white/65">{item.price}</TableCell>
+                        <TableCell className="text-white/65">{item.sku}</TableCell>
+                        <TableCell className="text-white/65">{item.status}</TableCell>
+                        <TableCell> 
                         </TableCell>
                         <TableCell className="w-32 text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
-                              className="h-8 w-8 rounded-md border border-white/15 bg-transparent text-white/70 hover:bg-white/10 hover:text-white"
-                              onClick={() => toggleExpandRow(item._id)}
-                            >
-                              {expandedRowId === item._id ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                            </Button>
                             <Button
                               type="button"
                               variant="ghost"
@@ -584,51 +477,6 @@ function Products() {
               </TableBody>
             </Table>
           </div>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/20 px-3 py-2.5">
-            <p className="text-xs text-white/55">
-              {filteredProducts.length === 0
-                ? "Mostrando 0 de 0"
-                : `Mostrando ${(currentPage - 1) * rowsPerPage + 1}-${Math.min(currentPage * rowsPerPage, filteredProducts.length)} de ${filteredProducts.length}`}
-            </p>
-            <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-9 rounded-full border-white/15 bg-transparent px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              >
-                Anterior
-              </Button>
-
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                <Button
-                  key={page}
-                  type="button"
-                  variant="outline"
-                  className={`h-9 min-w-9 rounded-full border px-3 text-sm ${
-                    currentPage === page
-                      ? "border-[#822727] bg-[#822727] text-white hover:bg-[#9b2f2f]"
-                      : "border-white/15 bg-transparent text-white/70 hover:bg-white/10 hover:text-white"
-                  }`}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </Button>
-              ))}
-
-              <Button
-                type="button"
-                variant="outline"
-                className="h-9 rounded-full border-white/15 bg-transparent px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-              >
-                Siguiente
-              </Button>
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -641,7 +489,7 @@ function Products() {
           <form className="space-y-4" onSubmit={handleCreateSubmit}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="create-name">Nombre</Label>
+                <Label htmlFor="create-name">Título</Label>
                 <Input
                   id="create-name"
                   className="h-11"
@@ -651,53 +499,46 @@ function Products() {
                     setCreateForm((prev) => ({ ...prev, name: event.target.value }));
                     if (createErrors.name) setCreateErrors((prev) => ({ ...prev, name: "" }));
                   }}
-                  placeholder="Ej. Laptop X14"
+                  placeholder="Ej. El fin del mundo we"
                   aria-invalid={!!createErrors.name}
                 />
                 {createErrors.name && <p className="text-xs text-red-500">{createErrors.name}</p>}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="create-category">Categoria</Label>
+                <Label htmlFor="create-category">Materia</Label>
                 <Input
                   id="create-category"
                   className="h-11"
                   autoComplete="off"
                   value={createForm.category}
                   onChange={(event) => setCreateForm((prev) => ({ ...prev, category: event.target.value }))}
-                  placeholder="Ej. Tecnologia"
+                  placeholder="Ej. Sociales"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="create-stock">Stock</Label>
+                <Label htmlFor="create-stock">Descripción</Label>
                 <Input
                   id="create-stock"
                   className="h-11"
-                  type="number"
-                  min="0"
+                  autoComplete="off"
                   value={createForm.stock}
                   onChange={(event) => setCreateForm((prev) => ({ ...prev, stock: event.target.value }))}
+                  placeholder="Buena materia"
                 />
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="create-price">Precio (USD)</Label>
+                <Label htmlFor="create-stock">Fecha de entrega</Label>
                 <Input
                   id="create-price"
                   className="h-11"
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  autoComplete="off"
                   value={createForm.price}
-                  onChange={(event) => {
-                    setCreateForm((prev) => ({ ...prev, price: event.target.value }));
-                    if (createErrors.price) setCreateErrors((prev) => ({ ...prev, price: "" }));
-                  }}
-                  placeholder="0.00"
-                  aria-invalid={!!createErrors.price}
+                  onChange={(event) => setCreateForm((prev) => ({ ...prev, price: event.target.value }))}
+                  placeholder="2007-21-12"
                 />
-                {createErrors.price && <p className="text-xs text-red-500">{createErrors.price}</p>}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="create-status">Estado</Label>
@@ -718,9 +559,9 @@ function Products() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-white/10 bg-[#161616]">
-                    <SelectItem value="top" className="text-white cursor-pointer hover:bg-white/10">Top</SelectItem>
-                    <SelectItem value="stable" className="text-white cursor-pointer hover:bg-white/10">Estable</SelectItem>
-                    <SelectItem value="low" className="text-white cursor-pointer hover:bg-white/10">Bajo</SelectItem>
+                    <SelectItem value="Activo" className="text-white cursor-pointer hover:bg-white/10">Activo</SelectItem>
+                    <SelectItem value="Cancelada" className="text-white cursor-pointer hover:bg-white/10">Cancelada</SelectItem>
+                    <SelectItem value="Finalizado" className="text-white cursor-pointer hover:bg-white/10">Finalizado</SelectItem>
                   </SelectContent>
                 </Select>
                 {createErrors.status && <p className="text-xs text-red-500">{createErrors.status}</p>}
@@ -729,26 +570,30 @@ function Products() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="create-sku">SKU</Label>
-                <Input
-                  id="create-sku"
-                  className="h-11"
-                  autoComplete="off"
-                  value={createForm.sku}
-                  onChange={(event) => setCreateForm((prev) => ({ ...prev, sku: event.target.value }))}
-                  placeholder="SKU-001"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="create-supplier">Proveedor</Label>
-                <Input
-                  id="create-supplier"
-                  className="h-11"
-                  autoComplete="off"
-                  value={createForm.supplier}
-                  onChange={(event) => setCreateForm((prev) => ({ ...prev, supplier: event.target.value }))}
-                  placeholder="Proveedor"
-                />
+                <Label htmlFor="create-sku">Prioridad</Label>
+                <Select 
+                  value={createForm.sku} 
+                  onValueChange={(value) => {
+                    setCreateForm((prev) => ({ ...prev, sku: value }));
+                    if (createErrors.sku) setCreateErrors((prev) => ({ ...prev, sku: "" }));
+                  }}
+                >
+                  <SelectTrigger 
+                    id="create-sku" 
+                    size="lg"
+                    style={{ height: "44px", paddingTop: "10px", paddingBottom: "10px" }}
+                    className="rounded-lg border-white/10 bg-black/20 text-white"
+                    aria-invalid={!!createErrors.sku}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="border-white/10 bg-[#161616]">
+                    <SelectItem value="Alta" className="text-white cursor-pointer hover:bg-white/10">Alta</SelectItem>
+                    <SelectItem value="Media" className="text-white cursor-pointer hover:bg-white/10">Media</SelectItem>
+                    <SelectItem value="Baja" className="text-white cursor-pointer hover:bg-white/10">Baja</SelectItem>
+                  </SelectContent>
+                </Select>
+                {createErrors.sku && <p className="text-xs text-red-500">{createErrors.sku}</p>}
               </div>
             </div>
 
@@ -756,7 +601,7 @@ function Products() {
 
             <div className="flex items-center justify-end gap-2">
               <Button type="button" variant="outline" className="h-11 px-5 text-black" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
-              <Button type="submit" className="h-11 bg-[#822727] px-5 text-base hover:bg-[#9b2f2f]">Guardar producto</Button>
+              <Button type="submit" className="h-11 bg-[#822727] px-5 text-base hover:bg-[#9b2f2f]">Guardar materia</Button>
             </div>
           </form>
         </DialogContent>
@@ -845,10 +690,10 @@ function Products() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-white/10 bg-[#161616]">
-                    <SelectItem value="top" className="text-white cursor-pointer hover:bg-white/10">Top</SelectItem>
-                    <SelectItem value="stable" className="text-white cursor-pointer hover:bg-white/10">Estable</SelectItem>
-                    <SelectItem value="low" className="text-white cursor-pointer hover:bg-white/10">Bajo</SelectItem>
-                  </SelectContent>
+                    <SelectItem value="Activo" className="text-white cursor-pointer hover:bg-white/10">Activo</SelectItem>
+                    <SelectItem value="Cancelado" className="text-white cursor-pointer hover:bg-white/10">Cancelado</SelectItem>
+                    <SelectItem value="Finalizao" className="text-white cursor-pointer hover:bg-white/10">Finalizao</SelectItem>
+                  </SelectContent>  
                 </Select>
                 {editErrors.status && <p className="text-xs text-red-500">{editErrors.status}</p>}
               </div>

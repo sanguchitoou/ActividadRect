@@ -2,8 +2,6 @@ import { NavLink } from "react-router";
 
 const links = [
   { to: "/", label: "Login" },
-  { to: "/register", label: "Registro" },
-  { to: "/dashboard", label: "Dashboard" },
   { to: "/products", label: "Productos" },
 ];
 

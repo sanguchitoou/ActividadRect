@@ -327,7 +327,7 @@ export const validateProductPayload = (payload = {}, options = { partial: false 
 	const partial = Boolean(options.partial);
 	const data = {};
 
-	const requiredFields = ["name", "price", "stock", "category", "status", "sku", "supplier"];
+	const requiredFields = ["name", "price", "stock", "category", "status", "sku"];
 	if (!partial) {
 		for (const field of requiredFields) {
 			if (payload[field] === undefined || payload[field] === null || payload[field] === "") {
@@ -350,19 +350,15 @@ export const validateProductPayload = (payload = {}, options = { partial: false 
 	}
 
 	if (payload.price !== undefined) {
-		if (!isNonNegativeNumber(payload.price)) {
-			errors.push("price debe ser un número mayor o igual a 0");
-		} else {
-			data.price = Number(payload.price);
-		}
+		const price = normalizeString(payload.price);
+		if (price && !hasMaxLength(price, 500)) errors.push("price no puede superar 500 caracteres");
+		else data.price = price;
 	}
 
 	if (payload.stock !== undefined) {
-		if (!isNonNegativeNumber(payload.stock) || !Number.isInteger(Number(payload.stock))) {
-			errors.push("stock debe ser un entero mayor o igual a 0");
-		} else {
-			data.stock = Number(payload.stock);
-		}
+		const stock = normalizeString(payload.stock);
+		if (stock && !hasMaxLength(stock, 500)) errors.push("stock no puede superar 500 caracteres");
+		else data.stock = stock;
 	}
 
 	if (payload.category !== undefined) {
@@ -381,12 +377,6 @@ export const validateProductPayload = (payload = {}, options = { partial: false 
 		const sku = normalizeString(payload.sku);
 		if (!sku) errors.push("sku es obligatorio");
 		else data.sku = sku;
-	}
-
-	if (payload.supplier !== undefined) {
-		const supplier = normalizeString(payload.supplier);
-		if (!supplier) errors.push("supplier es obligatorio");
-		else data.supplier = supplier;
 	}
 
 	if (partial && Object.keys(data).length === 0) {
